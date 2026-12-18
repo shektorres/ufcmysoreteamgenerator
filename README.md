@@ -27,6 +27,8 @@ ufcmysoreteamgenerator/
 ├── index.html
 ├── WhatsApp Image 2026-09-18 at 16.30.23.jpeg
 ├── README.md
+├── recovered/          (match history recovered from screenshots, used for the import)
+│   └── match_history_from_screenshots.json
 └── .github/            (if enabled by repo settings)
 ```
 
@@ -86,10 +88,18 @@ This section manages match results:
 - goalscorer tracking,
 - match date selection,
 - admin score controls,
-- a saved match history archive,
-- player statistics leaderboard.
+- a saved match history archive, with goalscorers grouped by count (e.g. "Prithvi (3)"),
+- admin-only Backup, Import, and Clear History controls,
+- player statistics leaderboard, with a last-5 form column (W/D/L, hover for the scoreline).
 
 This section allows the app to act like a mini team-management and match-recording dashboard.
+
+### Match history safety
+
+- **Clear History** asks for the admin password before anything is deleted.
+- **Backup** downloads the full match history as a JSON file.
+- **Import matches** reads a JSON file in the same format and adds any matches not already present, after the admin password check.
+- Saves are refused if the page failed to load the shared data, or if a save would leave the history empty. Clearing and deleting a single match are the only actions that can empty it.
 
 ## Key Functional Features
 
@@ -101,7 +111,8 @@ This section allows the app to act like a mini team-management and match-recordi
 - Local browser storage for saved roster and history
 - Admin-only controls for roster editing and statistics updates
 - WhatsApp export formatting for team lineups
-- Player leaderboard with match and goal records
+- Player leaderboard with match and goal records, last-5 form, and a scrollable table with a sticky player name column
+- Match history backup download and JSON import (admin only)
 
 ## Internal HTML Structure Summary
 
@@ -170,8 +181,9 @@ https://shektorres.github.io/ufcmysoreteamgenerator/
 ## Notes
 
 - The project is currently a static front-end app.
-- Data storage is browser-local and not synced across multiple users/devices.
-- Admin password logic exists in the client-side code for local demo purposes.
+- Data is stored in Supabase (table `ufc_app_state`, row `main`) and synced to every open page in real time.
+- The admin password check for Clear and Import runs in the browser and re-verifies the signed-in admin account. It does not protect the table by itself. Row-level security on `ufc_app_state` must allow updates only for the admin account, and public sign-up should be turned off in Supabase.
+- Take a Backup regularly. The Supabase API and the browser cache are not reliable backups.
 - This is best suited for personal or team-use local management rather than a large multi-user system.
 
 ## Summary

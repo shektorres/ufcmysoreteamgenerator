@@ -253,8 +253,7 @@
     html:not(.dark) .text-red-500 { color: #dc2626; }
     html:not(.dark) .text-blue-300 { color: #1d4ed8; }
     html:not(.dark) .text-cyan-300 { color: #0e7490; }
-    html:not(.dark) .text-fuchsia-300 { color: #a21caf; }
-  </style>
+    html:not(.dark) .text-fuchsia-300 { color: #a21caf; }  </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased bg-[#030706] text-slate-100 selection:bg-amber-500 selection:text-black">
 
@@ -777,9 +776,18 @@
             <p class="text-xs text-slate-400">Archived game results, scores, and goalscorer statistics</p>
           </div>
           <!-- Admin Only Clear History Button -->
-          <button onclick="clearMatchHistory()" class="admin-only text-xs text-red-400 hover:text-red-300 font-semibold flex items-center gap-1">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear History
-          </button>
+          <div class="flex items-center gap-3">
+            <button onclick="exportMatchHistoryBackup()" class="admin-only text-xs text-emerald-300 hover:text-emerald-200 font-semibold flex items-center gap-1">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup
+            </button>
+            <button onclick="document.getElementById('importMatchesFile').click()" class="admin-only text-xs text-amber-300 hover:text-amber-200 font-semibold flex items-center gap-1">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import matches
+            </button>
+            <input type="file" id="importMatchesFile" accept=".json,application/json" class="hidden" onchange="handleImportMatchesFile(event)">
+            <button onclick="clearMatchHistory()" class="admin-only text-xs text-red-400 hover:text-red-300 font-semibold flex items-center gap-1">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear History
+            </button>
+          </div>
         </div>
 
         <div id="matchHistoryContainer" class="space-y-3">
@@ -855,19 +863,19 @@
             <p class="pt-2 text-[10px] text-slate-500">Attacker = Striker &amp; Winger. Conceding bands are exclusive — a clean sheet pays the clean-sheet rate only.</p>
           </div>
         </details>
-        <div class="overflow-x-auto rounded-xl border border-slate-800/80">
+        <div class="overflow-auto max-h-[60vh] rounded-xl border border-slate-800/80">
           <table class="w-full text-left text-xs text-slate-300 min-w-[900px]">
             <thead class="bg-slate-950 text-[11px] uppercase tracking-wider text-slate-400 font-mono border-b border-slate-800 sticky top-0 z-10 shadow-sm">
               <tr class="text-[9px] tracking-widest text-slate-600 border-b border-slate-800/60">
-                <th colspan="2" class="pt-2.5 pb-1 px-3 font-black">Player</th>
+                <th colspan="2" class="sticky left-0 z-30 bg-slate-950 pt-2.5 pb-1 px-3 font-black">Player</th>
                 <th colspan="1" class="pt-2.5 pb-1 px-3 text-center font-black text-amber-500/70 border-l border-slate-800">Score</th>
                 <th colspan="4" class="pt-2.5 pb-1 px-3 text-center font-black border-l border-slate-800">Record</th>
                 <th colspan="2" class="pt-2.5 pb-1 px-3 text-center font-black border-l border-slate-800">Attacking</th>
                 <th colspan="3" class="pt-2.5 pb-1 px-3 text-center font-black border-l border-slate-800">Team Goals</th>
-                <th colspan="1" class="pt-2.5 pb-1 px-3 text-center font-black border-l border-slate-800">Rate</th>
+                <th colspan="2" class="pt-2.5 pb-1 px-3 text-center font-black border-l border-slate-800">Rate</th>
               </tr>
               <tr>
-                <th data-sort-field="name" class="pb-3 pt-1 px-3"><button type="button" onclick="sortLeaderboardBy('name')" class="inline-flex items-center gap-1 text-left hover:text-slate-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 rounded">Player <span data-sort-indicator aria-hidden="true">↕</span></button></th>
+                <th data-sort-field="name" class="sticky left-0 z-30 bg-slate-950 pb-3 pt-1 px-3"><button type="button" onclick="sortLeaderboardBy('name')" class="inline-flex items-center gap-1 text-left hover:text-slate-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 rounded">Player <span data-sort-indicator aria-hidden="true">↕</span></button></th>
                 <th data-sort-field="position" class="pb-3 pt-1 px-3"><button type="button" onclick="sortLeaderboardBy('position')" class="inline-flex items-center gap-1 text-left hover:text-slate-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 rounded">Pos <span data-sort-indicator aria-hidden="true">↕</span></button></th>
                 <th data-sort-field="points" class="pb-3 pt-1 px-3 text-center text-amber-300 border-l border-slate-800"><button type="button" onclick="sortLeaderboardBy('points')" class="inline-flex items-center gap-1 hover:text-amber-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 rounded">Points (PTS) <span data-sort-indicator aria-hidden="true">↕</span></button></th>
                 <th data-sort-field="mp" class="pb-3 pt-1 px-3 text-center border-l border-slate-800"><button type="button" onclick="sortLeaderboardBy('mp')" class="inline-flex items-center gap-1 hover:text-slate-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 rounded">Matches (MP) <span data-sort-indicator aria-hidden="true">↕</span></button></th>
@@ -879,7 +887,8 @@
                 <th data-sort-field="gf" class="pb-3 pt-1 px-3 text-center border-l border-slate-800"><button type="button" onclick="sortLeaderboardBy('gf')" class="inline-flex items-center gap-1 hover:text-slate-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 rounded">Scored (GF) <span data-sort-indicator aria-hidden="true">↕</span></button></th>
                 <th data-sort-field="ga" class="pb-3 pt-1 px-3 text-center"><button type="button" onclick="sortLeaderboardBy('ga')" class="inline-flex items-center gap-1 hover:text-slate-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 rounded">Conceded (GA) <span data-sort-indicator aria-hidden="true">↕</span></button></th>
                 <th data-sort-field="gd" class="pb-3 pt-1 px-3 text-center"><button type="button" onclick="sortLeaderboardBy('gd')" class="inline-flex items-center gap-1 hover:text-slate-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 rounded">Diff (GD) <span data-sort-indicator aria-hidden="true">↕</span></button></th>
-                <th data-sort-field="winPct" class="pb-3 pt-1 px-3 text-center text-emerald-300 border-l border-slate-800"><button type="button" onclick="sortLeaderboardBy('winPct')" class="inline-flex items-center gap-1 hover:text-emerald-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 rounded">Win % <span data-sort-indicator aria-hidden="true">↕</span></button></th>
+                <th class="pb-3 pt-1 px-3 text-center font-normal" title="Last 5 results, most recent on the right; hover a badge for the scoreline">Form <span class="text-slate-600 normal-case tracking-normal">(last 5)</span></th>
+                <th data-sort-field="winPct"class="pb-3 pt-1 px-3 text-center text-emerald-300 border-l border-slate-800"><button type="button" onclick="sortLeaderboardBy('winPct')" class="inline-flex items-center gap-1 hover:text-emerald-200 focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 rounded">Win % <span data-sort-indicator aria-hidden="true">↕</span></button></th>
               </tr>
             </thead>
             <tbody id="playerHistoryTableBody" class="divide-y divide-slate-800/60 font-medium">
@@ -1099,12 +1108,16 @@
       </div>
       <h3 id="confirmTitle" class="text-base font-extrabold text-white">Reset Squad?</h3>
       <p id="confirmText" class="text-xs text-slate-400">Are you sure you want to reset all players back to default UFC Mysore setup?</p>
-      
+      <div id="confirmPasswordWrap" class="hidden text-left space-y-1.5">
+        <label for="confirmPasswordInput" class="text-[11px] font-bold text-slate-400 block">Enter the admin password to confirm</label>
+        <input id="confirmPasswordInput" type="password" autocomplete="current-password" oninput="syncPasswordConfirm()" class="w-full px-3 py-2 text-xs bg-slate-950 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-red-500">
+      </div>
+
       <div class="flex items-center justify-center gap-3 pt-2">
         <button onclick="closeConfirmModal(false)" class="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-bold">
           Cancel
         </button>
-        <button onclick="closeConfirmModal(true)" class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold">
+        <button id="confirmAcceptBtn" onclick="closeConfirmModal(true)" class="px-4 py-2 bg-red-600 hover:bg-red-500 text-white rounded-xl text-xs font-bold transition">
           Confirm Reset
         </button>
       </div>
@@ -1251,6 +1264,8 @@
 
     // Admin authentication state
     let isAdmin = false;
+    // True only after the shared state has loaded successfully; blocks saves from a page that never loaded data
+    let sharedStateLoaded = false;
 
     // Match Score, Goalscorers & History
     let scoreRed = 0;
@@ -1549,11 +1564,12 @@
 
       if (error) {
         console.error('Unable to load shared UFC data:', error);
+        sharedStateLoaded = false;
         players = JSON.parse(JSON.stringify(DEFAULT_ROSTER));
-        matchHistory = [];
         alert('Unable to load shared data from Supabase. Check the table and read policy.');
         return;
       }
+      sharedStateLoaded = true;
 
       players = Array.isArray(data.roster) && data.roster.length > 0
         ? normalizeRoster(data.roster)
@@ -2394,6 +2410,41 @@
       return matches > 0 ? ((player.wins || 0) / matches) * 100 : 0;
     }
 
+    /* RECENT FORM: last N results (W/D/L) from the player's perspective, oldest → newest */
+    function getPlayerRecentForm(player, count = 5) {
+      return matchHistory
+        .filter(m => matchIncludesPlayer(m.teamRed || [], player.name) || matchIncludesPlayer(m.teamYellow || [], player.name))
+        .slice()
+        .sort((a, b) => (String(b.date || '').localeCompare(String(a.date || '')))
+          || ((Number(b.id) || 0) - (Number(a.id) || 0)))
+        .slice(0, count)
+        .reverse()
+        .map(m => {
+          const inRed = matchIncludesPlayer(m.teamRed || [], player.name);
+          const scored = Number(inRed ? m.scoreRed : m.scoreYellow) || 0;
+          const conceded = Number(inRed ? m.scoreYellow : m.scoreRed) || 0;
+          const result = scored > conceded ? 'W' : scored === conceded ? 'D' : 'L';
+          return { result, scored, conceded };
+        });
+    }
+
+    function renderFormBadges(matches, count = 5) {
+      const styles = {
+        W: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40',
+        D: 'bg-slate-700/40 text-slate-300 border-slate-600',
+        L: 'bg-red-500/20 text-red-400 border-red-500/40'
+      };
+      const labels = { W: 'Win', D: 'Draw', L: 'Loss' };
+      const badges = matches.map(({ result, scored, conceded }) => `<span tabindex="0" class="group relative w-5 h-5 rounded text-[10px] font-black font-mono flex items-center justify-center border cursor-default focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400 ${styles[result]}">${result}<span role="tooltip" class="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-1.5 hidden group-hover:block group-focus:block whitespace-nowrap rounded-md bg-slate-950 border border-slate-700 px-2 py-1 text-[11px] font-mono font-bold text-slate-100 shadow-lg z-20">${labels[result]} ${scored}-${conceded}</span></span>`);
+      for (let i = matches.length; i < count; i++) {
+        badges.unshift('<span class="w-5 h-5 rounded text-[10px] font-mono flex items-center justify-center border border-dashed border-slate-800 text-slate-700">·</span>');
+      }
+      const summary = matches.length
+        ? matches.map(({ result, scored, conceded }) => `${labels[result]} ${scored}-${conceded}`).join(', ')
+        : 'none';
+      return `<div class="inline-flex items-center gap-1" aria-label="Last ${count} results: ${summary}">${badges.join('')}</div>`;
+    }
+
     function sortLeaderboardBy(field) {
       leaderboardSortDirection = leaderboardSortField === field
         ? (leaderboardSortDirection === 'asc' ? 'desc' : 'asc')
@@ -2450,7 +2501,7 @@
         });
 
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="13" class="py-6 text-center text-xs text-slate-500">No matching player stats found</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="14" class="py-6 text-center text-xs text-slate-500">No matching player stats found</td></tr>';
         return;
       }
 
@@ -2475,7 +2526,7 @@
         const tr = document.createElement('tr');
         tr.className = "hover:bg-slate-900/50 transition border-b border-slate-800/40";
         tr.innerHTML = `
-          <td class="py-2.5 px-3 font-bold text-slate-100 flex items-center gap-2">
+          <td class="sticky left-0 z-10 bg-slate-900 shadow-[2px_0_4px_rgba(0,0,0,0.25)] py-2.5 px-3 font-bold text-slate-100 flex items-center gap-2">
             <span>${p.name}</span>
           </td>
           <td class="py-2.5 px-3 text-slate-400 font-mono text-[11px]">${p.position}</td>
@@ -2489,6 +2540,7 @@
           <td class="py-2.5 px-3 text-center font-mono text-slate-300 border-l border-slate-800/40">${gf}</td>
           <td class="py-2.5 px-3 text-center font-mono text-slate-400">${ga}</td>
           <td class="py-2.5 px-3 text-center font-mono font-bold ${gdColor}">${gdSign}</td>
+          <td class="py-2.5 px-3 text-center">${renderFormBadges(getPlayerRecentForm(p))}</td>
           <td class="py-2.5 px-3 text-center font-mono font-bold border-l border-slate-800/40 ${winPctColor}">${winPctLabel}</td>
         `;
         tbody.appendChild(tr);
@@ -2631,8 +2683,19 @@
       closePlayerStatsModal();
     }
 
-    async function saveMatchHistory() {
+    // allowEmpty: only true for deliberate actions (clearing or deleting matches).
+    // Any other save that would write an empty history is refused, so a page that
+    // failed to load can never overwrite the stored history with nothing.
+    async function saveMatchHistory(allowEmpty = false) {
       if (!isAdmin) return false;
+      if (!sharedStateLoaded) {
+        alert('Match history has not loaded from Supabase, so nothing was saved. Reload the page and try again.');
+        return false;
+      }
+      if (!allowEmpty && matchHistory.length === 0) {
+        alert('Refused to save an empty match history. Nothing was saved.');
+        return false;
+      }
 
       const { error } = await supabaseClient
         .from('ufc_app_state')
@@ -2688,6 +2751,15 @@
       renderGoalscorers();
     }
 
+    // Groups repeated names: ["Prithvi","Prithvi","Prithvi","Arun"] -> "Prithvi (3), Arun"
+    function formatScorerList(names) {
+      const list = (names || []).map(n => String(n).trim()).filter(Boolean);
+      if (list.length === 0) return 'None';
+      const counts = new Map();
+      list.forEach(n => counts.set(n, (counts.get(n) || 0) + 1));
+      return [...counts].map(([name, count]) => count > 1 ? `${name} (${count})` : name).join(', ');
+    }
+
     function renderMatchHistory() {
       const container = document.getElementById('matchHistoryContainer');
       if (!container) return;
@@ -2702,10 +2774,10 @@
         const item = document.createElement('div');
         item.className = 'glass-card rounded-xl p-3 sm:p-4 space-y-2 border border-slate-800';
 
-        const redGoalsStr = (m.redGoals || []).length > 0 ? (m.redGoals || []).join(', ') : 'None';
-        const yellowGoalsStr = (m.yellowGoals || []).length > 0 ? (m.yellowGoals || []).join(', ') : 'None';
-        const redOwnGoalsStr = (m.redOwnGoals || []).length > 0 ? (m.redOwnGoals || []).join(', ') : 'None';
-        const yellowOwnGoalsStr = (m.yellowOwnGoals || []).length > 0 ? (m.yellowOwnGoals || []).join(', ') : 'None';
+        const redGoalsStr = formatScorerList(m.redGoals);
+        const yellowGoalsStr = formatScorerList(m.yellowGoals);
+        const redOwnGoalsStr = formatScorerList(m.redOwnGoals);
+        const yellowOwnGoalsStr = formatScorerList(m.yellowOwnGoals);
         const redTeamStr = (m.teamRed || []).length > 0 ? (m.teamRed || []).join(', ') : 'None';
         const yellowTeamStr = (m.teamYellow || []).length > 0 ? (m.teamYellow || []).join(', ') : 'None';
 
@@ -2742,21 +2814,144 @@
     async function deleteMatchFromHistory(id) {
       if (!isAdmin) return;
       matchHistory = matchHistory.filter(m => m.id !== id);
-      const saved = await saveMatchHistory();
+      const saved = await saveMatchHistory(true);
       if (!saved) return;
       renderMatchHistory();
       renderPlayerHistory();
     }
 
-    async function clearMatchHistory() {
+    // Re-checks the admin password against the signed-in account's email
+    async function verifyAdminPassword(password) {
+      if (!password) return false;
+      const { data, error: userError } = await supabaseClient.auth.getUser();
+      const email = data && data.user ? data.user.email : null;
+      if (userError || !email) return false;
+      const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      return !error;
+    }
+
+    function clearMatchHistory() {
+      if (!isAdmin || matchHistory.length === 0) return;
+      openConfirmModal(
+        'Clear all match history?',
+        `This permanently deletes all ${matchHistory.length} recorded match(es). Career stats are built from these matches, so they are lost too.`,
+        async (password) => {
+          const verified = await verifyAdminPassword(password);
+          if (!verified) {
+            alert('Incorrect admin password. Match history was not cleared.');
+            return;
+          }
+          matchHistory = [];
+          const saved = await saveMatchHistory(true);
+          if (!saved) return;
+          renderMatchHistory();
+          renderPlayerHistory();
+        },
+        { requirePassword: true, acceptLabel: 'Clear History' }
+      );
+    }
+
+    /* BACKUP: downloads the match history as a JSON file that the Import button accepts */
+    function exportMatchHistoryBackup() {
       if (!isAdmin) return;
-      if (confirm('Are you sure you want to clear all match history records?')) {
-        matchHistory = [];
-        const saved = await saveMatchHistory();
-        if (!saved) return;
-        renderMatchHistory();
-        renderPlayerHistory();
+      if (matchHistory.length === 0) {
+        alert('There are no matches to back up.');
+        return;
       }
+      const stamp = new Date().toISOString().slice(0, 10);
+      const blob = new Blob([JSON.stringify(matchHistory, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `ufc_match_history_backup_${stamp}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    /* IMPORT MATCHES FROM A JSON FILE (admin only, password required) */
+    let pendingImportMatches = [];
+    const IMPORT_GOAL_KEYS = ['redGoals', 'yellowGoals', 'redOwnGoals', 'yellowOwnGoals'];
+
+    function isValidImportedMatch(m) {
+      return Boolean(m) && typeof m.id !== 'undefined' && typeof m.date === 'string'
+        && Number.isFinite(Number(m.scoreRed)) && Number.isFinite(Number(m.scoreYellow))
+        && Array.isArray(m.teamRed) && Array.isArray(m.teamYellow)
+        && IMPORT_GOAL_KEYS.every(k => m[k] === undefined || Array.isArray(m[k]));
+    }
+
+    function normalizeImportedMatch(m) {
+      return {
+        id: String(m.id),
+        date: m.date,
+        time: typeof m.time === 'string' ? m.time : '',
+        scoreRed: Number(m.scoreRed),
+        scoreYellow: Number(m.scoreYellow),
+        teamRed: m.teamRed,
+        teamYellow: m.teamYellow,
+        redGoals: m.redGoals || [],
+        yellowGoals: m.yellowGoals || [],
+        redOwnGoals: m.redOwnGoals || [],
+        yellowOwnGoals: m.yellowOwnGoals || []
+      };
+    }
+
+    function sortMatchesNewestFirst(list) {
+      return list.sort((a, b) => String(b.date).localeCompare(String(a.date))
+        || ((Number(b.id) || 0) - (Number(a.id) || 0)));
+    }
+
+    async function handleImportMatchesFile(event) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file || !isAdmin) return;
+      if (!sharedStateLoaded) {
+        alert('Match history has not loaded from Supabase. Reload the page and try again.');
+        return;
+      }
+
+      let parsed;
+      try {
+        parsed = JSON.parse(await file.text());
+      } catch (e) {
+        alert('That file is not valid JSON.');
+        return;
+      }
+      if (!Array.isArray(parsed) || parsed.length === 0 || !parsed.every(isValidImportedMatch)) {
+        alert('That file does not contain a list of matches in the expected format.');
+        return;
+      }
+
+      const existingIds = new Set(matchHistory.map(m => String(m.id)));
+      const toAdd = parsed.filter(m => !existingIds.has(String(m.id)));
+      if (toAdd.length === 0) {
+        alert('All matches in that file are already in the history. Nothing to import.');
+        return;
+      }
+      pendingImportMatches = parsed.map(normalizeImportedMatch);
+
+      openConfirmModal(
+        'Import matches?',
+        `This adds ${toAdd.length} match(es) from "${file.name}" to the shared match history. ${parsed.length - toAdd.length} match(es) already present will be skipped. Enter the admin password to continue.`,
+        async (password) => {
+          const verified = await verifyAdminPassword(password);
+          if (!verified) {
+            alert('Incorrect admin password. Nothing was imported.');
+            return;
+          }
+          const existing = new Set(matchHistory.map(m => String(m.id)));
+          const additions = pendingImportMatches.filter(m => !existing.has(m.id));
+          matchHistory = sortMatchesNewestFirst([...matchHistory, ...additions]);
+          const saved = await saveMatchHistory();
+          if (!saved) return;
+          renderMatchHistory();
+          renderPlayerHistory();
+          alert(`Imported ${additions.length} match(es).`);
+        },
+        { requirePassword: true, acceptLabel: 'Import' }
+      );
     }
 
     /* PLAYER OF THE MONTH — position-adjusted points per match */
@@ -3106,19 +3301,44 @@
     }
 
     /* CONFIRMATION MODAL HELPER */
-    function openConfirmModal(title, text, onConfirm) {
+    let confirmRequiresPassword = false;
+
+    // options.requirePassword: the user must type a password before the confirm button enables.
+    // onConfirm receives the typed password (or undefined) and is responsible for verifying it.
+    function openConfirmModal(title, text, onConfirm, options = {}) {
+      const { requirePassword = false, acceptLabel = 'Confirm Reset' } = options;
       document.getElementById('confirmTitle').textContent = title;
       document.getElementById('confirmText').textContent = text;
+      document.getElementById('confirmAcceptBtn').textContent = acceptLabel;
       confirmCallback = onConfirm;
+      confirmRequiresPassword = requirePassword;
+      const pwInput = document.getElementById('confirmPasswordInput');
+      document.getElementById('confirmPasswordWrap').classList.toggle('hidden', !requirePassword);
+      pwInput.value = '';
+      syncPasswordConfirm();
       document.getElementById('confirmModal').classList.remove('hidden');
+      if (requirePassword) pwInput.focus();
+    }
+
+    function syncPasswordConfirm() {
+      const btn = document.getElementById('confirmAcceptBtn');
+      const ready = !confirmRequiresPassword || document.getElementById('confirmPasswordInput').value.length > 0;
+      btn.disabled = !ready;
+      btn.classList.toggle('opacity-40', !ready);
+      btn.classList.toggle('cursor-not-allowed', !ready);
     }
 
     function closeConfirmModal(accepted) {
+      const password = document.getElementById('confirmPasswordInput').value;
+      const callback = confirmCallback;
+      const needsPassword = confirmRequiresPassword;
       document.getElementById('confirmModal').classList.add('hidden');
-      if (accepted && confirmCallback) {
-        confirmCallback();
-      }
+      document.getElementById('confirmPasswordInput').value = '';
       confirmCallback = null;
+      confirmRequiresPassword = false;
+      if (accepted && callback) {
+        callback(needsPassword ? password : undefined);
+      }
     }
 
     /* EXPORT FORMATTER */
